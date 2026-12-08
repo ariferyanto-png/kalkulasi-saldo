@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2563eb">
+  <title>Pencatatan Saldo & Keuangan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans pb-28 text-base">
+  <header class="bg-blue-600 text-white p-6 pb-9 rounded-b-3xl shadow-md">
+    <div class="max-w-xl mx-auto flex justify-between items-center">
+      <div>
+        <h1 class="text-2xl font-bold">Laporan Saldo</h1>
+        <p class="text-sm text-blue-100 mt-1">Pencatatan Ambil, Setor & Pengeluaran</p>
+      </div>
+      <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center text-xl">💰</div>
+    </div>
+  </header>
+  <main class="max-w-xl mx-auto p-4 -mt-5 space-y-4">
+    <div id="filterBulanContainer" class="bg-white p-4.5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+      <span class="text-sm font-bold text-slate-700 uppercase tracking-wider">Periode Bulan:</span>
+      <input type="month" id="monthFilter" onchange="renderApp()" class="bg-slate-50 border border-slate-200 text-slate-900 text-base rounded-xl px-4 py-2.5 outline-none font-bold focus:border-blue-600">
+    </div>
+    <section id="utamaPage" class="app-page space-y-4">
+      <!-- 2 Kartu Besar Atas -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="bg-rose-50 border border-rose-100 p-6 rounded-3xl shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-black text-rose-500 uppercase tracking-wider block">SALDO UTAMA (Kumulatif)</span>
+            <h2 id="summarySaldo" class="text-2xl sm:text-3xl font-black text-rose-700 mt-2">Rp 0</h2>
+          </div>
+        </div>
+        <div class="bg-blue-50 border border-blue-100 p-5 rounded-3xl shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-black text-blue-600 uppercase tracking-wider block">LABA BERSIH (15%)</span>
+            <h2 id="summaryLaba" class="text-2xl sm:text-3xl font-black text-blue-700 mt-1 mb-3">Rp 0</h2>
+          </div>
+          <!-- Filter Tanggal Khusus Laba Bersih -->
+          <div class="grid grid-cols-2 gap-2 mt-auto pt-3 border-t border-blue-200">
+            <div>
+              <label class="block text-[10px] font-bold text-blue-500 mb-1 uppercase">Dari Tgl</label>
+              <input type="date" id="labaStartDate" onchange="renderApp()" class="w-full bg-white border border-blue-200 text-blue-800 text-xs rounded-xl px-2 py-1.5 outline-none font-bold focus:border-blue-600">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-blue-500 mb-1 uppercase">Sampai Tgl</label>
+              <input type="date" id="labaEndDate" onchange="renderApp()" class="w-full bg-white border border-blue-200 text-blue-800 text-xs rounded-xl px-2 py-1.5 outline-none font-bold focus:border-blue-600">
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Kotak 4 Grid -->
+            <div class="grid grid-cols-2 gap-4">
+        <div onclick="openDetailModal('ambil')" class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex flex-col justify-between cursor-pointer hover:bg-slate-50 transition active:scale-95">
+          <div class="w-12 h-12 bg-amber-50 rounded-2xl flex items-center justify-center text-xl mb-3">📦</div>
+          <div>
+            <span class="text-xs text-slate-400 font-extrabold block uppercase">Total Ambil</span>
+            <p id="totalAmbil" class="text-base sm:text-lg font-black text-slate-800 mt-1">Rp 0</p>
+          </div>
+        </div>
+        <div onclick="openDetailModal('setor')" class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex flex-col justify-between cursor-pointer hover:bg-slate-50 transition active:scale-95">
+          <div class="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center text-xl mb-3">📥</div>
+          <div>
+            <span class="text-xs text-slate-400 font-extrabold block uppercase">Total Setor</span>
+            <p id="totalSetor" class="text-base sm:text-lg font-black text-slate-800 mt-1">Rp 0</p>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div onclick="openDetailModal('pengeluaran')" class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex flex-col justify-between cursor-pointer hover:bg-slate-50 transition active:scale-95">
+          <div class="w-12 h-12 bg-rose-50 rounded-2xl flex items-center justify-center text-xl mb-3">💸</div>
+          <div>
+            <span class="text-xs text-slate-400 font-extrabold block uppercase">Pengeluaran</span>
+            <p id="totalPengeluaran" class="text-base sm:text-lg font-black text-rose-600 mt-1">Rp 0</p>
+          </div>
+        </div>
+        <div onclick="switchPage('laporanPage')" class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex flex-col justify-between cursor-pointer hover:bg-slate-50 transition active:scale-95">
+          <div class="w-12 h-12 bg-purple-50 rounded-2xl flex items-center justify-center text-xl mb-3">📋</div>
+          <div>
+            <span class="text-xs text-slate-400 font-extrabold block uppercase">Catatan</span>
+            <p id="totalCatatan" class="text-base sm:text-lg font-black text-slate-800 mt-1">0 Transaksi</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="kalkulatorPage" class="app-page hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+        <div class="flex justify-between items-center mb-4">
+          <h3 id="formTitle" class="font-bold text-slate-800 text-lg">Form Input Saldo Baru</h3>
+          <button id="cancelEditBtn" onclick="resetForm()" class="text-sm text-rose-500 font-bold hidden">Batal Edit</button>
+        </div>
+        <form id="transactionForm" onsubmit="saveTransaction(event)" class="space-y-4">
+          <input type="hidden" id="editId">
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1">Tanggal & Waktu</label>
+            <input type="datetime-local" id="inputTgl" class="w-full p-3.5 border border-slate-200 rounded-xl text-base outline-none focus:border-blue-600" required>
+          </div>
+          <div class="grid grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1">Ambil (Rp)</label>
+              <input type="number" id="inputAmbil" placeholder="0" class="w-full p-3.5 border border-slate-200 rounded-xl text-base outline-none focus:border-blue-600">
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1">Setor (Rp)</label>
+              <input type="number" id="inputSetor" placeholder="0" class="w-full p-3.5 border border-slate-200 rounded-xl text-base outline-none focus:border-blue-600">
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1">Pengeluaran Kecil (Rp)</label>
+            <input type="number" id="inputPengeluaran" placeholder="0" class="w-full p-3.5 border border-slate-200 rounded-xl text-base outline-none focus:border-blue-600">
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1">Keterangan / Catatan</label>
+            <input type="text" id="inputKeterangan" placeholder="Contoh: Tambah barang / cod / dll" class="w-full p-3.5 border border-slate-200 rounded-xl text-base outline-none focus:border-blue-600">
+          </div>
+          <button type="submit" id="submitBtn" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold text-base shadow-md hover:bg-blue-700 transition">
+            Simpan Catatan
+          </button>
+        </form>
+      </div>
+  </section>
+      <section id="laporanPage" class="app-page hidden space-y-4">
+      <div class="bg-white p-4.5 rounded-2xl border border-slate-200 shadow-sm space-y-3.5">
+        <span class="text-xs sm:text-sm font-bold text-slate-700 uppercase tracking-wider block">Filter Laporan & Laba Bersih</span>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Dari Tanggal</label>
+            <input type="date" id="filterStartDate" onchange="renderApp()" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm sm:text-base rounded-xl px-3 py-2.5 outline-none font-bold focus:border-blue-600">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Sampai Tanggal</label>
+            <input type="date" id="filterEndDate" onchange="renderApp()" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm sm:text-base rounded-xl px-3 py-2.5 outline-none font-bold focus:border-blue-600">
+          </div>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-100 p-4 rounded-xl flex justify-between items-center mt-2">
+          <div>
+            <span class="text-xs font-extrabold text-emerald-600 uppercase block">Laba Bersih Filter Ini</span>
+            <h4 id="reportFilteredLaba" class="text-base sm:text-lg font-black text-emerald-700">Rp 0</h4>
+          </div>
+          <div class="text-right">
+            <span class="text-xs font-bold text-slate-400 uppercase block">Total Data</span>
+            <span id="reportCount" class="text-sm font-bold text-slate-700">0 data</span>
+          </div>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4.5 border-b border-slate-100 flex justify-between items-center">
+          <h3 class="font-bold text-slate-700 text-base">Riwayat Transaksi</h3>
+          <button onclick="resetDateFilter()" class="text-sm text-blue-600 font-bold">Reset Filter</button>
+        </div>
+        <div id="fullTransactionList" class="divide-y divide-slate-100 max-h-[55vh] overflow-y-auto">
+          <div class="p-6 text-center text-slate-400 text-sm">Belum ada data transaksi</div>
+        </div>
+      </div>
+    </section>
+    <!-- Modal Detail Transaksi -->
+<div id="detailModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity">
+  <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl max-h-[85vh] flex flex-col shadow-2xl transform transition-transform translate-y-full sm:translate-y-0" id="detailModalContent">
+    <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-white rounded-t-3xl sm:rounded-3xl z-10 sticky top-0">
+      <div>
+        <h3 id="modalTitle" class="font-black text-slate-800 text-lg">Detail Transaksi</h3>
+        <p id="modalSubtitle" class="text-xs text-slate-500 mt-0.5">Periode Bulan Ini</p>
+      </div>
+      <button onclick="closeDetailModal()" class="w-8 h-8 flex items-center justify-center bg-slate-100 text-slate-500 rounded-full font-bold hover:bg-slate-200 transition">✕</button>
+    </div>
+    <div id="detailList" class="p-4 overflow-y-auto flex-1 space-y-3 bg-slate-50/50">
+      <!-- Daftar transaksi akan dimuat di sini -->
+    </div>
+  </div>
+</div>
+    
+  </main>
+  <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 h-18 flex justify-around items-center z-40 px-4 shadow-xl">
+    <button onclick="switchPage('utamaPage')" id="navUtama" class="nav-btn flex flex-col items-center gap-1 text-blue-600 font-bold">
+      <span class="text-2xl">🏠</span>
+      <small class="text-xs">Utama</small>
+    </button>
+    <button onclick="switchPage('kalkulatorPage')" id="navKalkulator" class="nav-btn flex flex-col items-center gap-1 text-slate-400 font-medium">
+      <span class="text-2xl">➕</span>
+      <small class="text-xs">Input</small>
+    </button>
+    <button onclick="switchPage('laporanPage')" id="navLaporan" class="nav-btn flex flex-col items-center gap-1 text-slate-400 font-medium">
+      <span class="text-2xl">📊</span>
+      <small class="text-xs">Laporan</small>
+    </button>
+  </nav>
+  <div id="toast" class="fixed bottom-22 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-5 py-3 rounded-2xl text-sm font-bold shadow-2xl hidden z-50"></div>
+  
+  <script>
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw3w8AShuhTVyMcFC5NI5jlfDocYFOiKMlGA7p5j7t8PVdktlMeLRCzQv6pwtYEbHHi/exec"; 
+    let transactions = JSON.parse(localStorage.getItem("saldoTransactions")) || [];
+    
+    document.addEventListener("DOMContentLoaded", () => {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const firstDay = `${yyyy}-${mm}-01`;
+      const lastDay = new Date(yyyy, now.getMonth() + 1, 0).toISOString().split('T')[0];
+      
+      document.getElementById("monthFilter").value = localStorage.getItem("saved_monthFilter") || `${yyyy}-${mm}`;
+      document.getElementById("labaStartDate").value = localStorage.getItem("saved_labaStart") || firstDay;
+      document.getElementById("labaEndDate").value = localStorage.getItem("saved_labaEnd") || lastDay;
+      document.getElementById("filterStartDate").value = localStorage.getItem("saved_reportStart") || firstDay;
+      document.getElementById("filterEndDate").value = localStorage.getItem("saved_reportEnd") || lastDay;
+      
+      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+      document.getElementById("inputTgl").value = now.toISOString().slice(0, 16);
+      
+      renderApp();
+      loadFromCloud();
+    });
+
+    function formatRupiah(num) { return "Rp " + Number(num).toLocaleString("id-ID"); }
+    function formatDate(dateStr) {
+      if (!dateStr) return "-";
+      const d = new Date(dateStr);
+      return isNaN(d) ? dateStr : d.toLocaleDateString("id-ID", { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function switchPage(pageId) {
+      document.querySelectorAll(".app-page").forEach(p => p.classList.add("hidden"));
+      document.getElementById(pageId).classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.remove("text-blue-600", "font-bold");
+        b.classList.add("text-slate-400", "font-medium");
+      });
+      if (pageId === 'utamaPage') {
+        document.getElementById("navUtama").classList.add("text-blue-600", "font-bold");
+        document.getElementById("navUtama").classList.remove("text-slate-400", "font-medium");
+        document.getElementById("filterBulanContainer").classList.remove("hidden");
+      } else { 
+        document.getElementById("filterBulanContainer").classList.add("hidden"); 
+      }
+      if (pageId === 'kalkulatorPage') {
+        document.getElementById("navKalkulator").classList.add("text-blue-600", "font-bold");
+        document.getElementById("navKalkulator").classList.remove("text-slate-400", "font-medium");
+      } else if (pageId === 'laporanPage') {
+        document.getElementById("navLaporan").classList.add("text-blue-600", "font-bold");
+        document.getElementById("navLaporan").classList.remove("text-slate-400", "font-medium");
+      }
+      window.scrollTo(0, 0);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 2500);
+    }
+
+    async function loadFromCloud() {
+      if (!WEB_APP_URL) return;
+      try {
+        let res = await fetch(WEB_APP_URL);
+        let data = await res.json();
+        if (data.transactions && Array.isArray(data.transactions)) {
+          transactions = data.transactions;
+          localStorage.setItem("saldoTransactions", JSON.stringify(transactions));
+          renderApp();
+        }
+      } catch (e) { console.log("Sinkronisasi cloud gagal."); }
+    }
+
+    async function saveToCloud() {
+      if (!WEB_APP_URL) return;
+      try {
+        await fetch(WEB_APP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: "data=" + encodeURIComponent(JSON.stringify({ transactions }))
+        });
+      } catch (e) { console.log("Simpan cloud tertunda."); }
+    }
+
+    function saveTransaction(e) {
+      e.preventDefault();
+      const editId = document.getElementById("editId").value;
+      const tgl = document.getElementById("inputTgl").value;
+      const ambil = Number(document.getElementById("inputAmbil").value) || 0;
+      const setor = Number(document.getElementById("inputSetor").value) || 0;
+      const pengeluaran = Number(document.getElementById("inputPengeluaran").value) || 0;
+      const keterangan = document.getElementById("inputKeterangan").value.trim();
+      
+      if (editId) {
+        transactions = transactions.map(t => String(t.id) === String(editId) ? { ...t, tgl, ambil, setor, pengeluaran, keterangan } : t);
+        showToast("Catatan berhasil diperbarui!");
+      } else {
+        const newItem = { id: Date.now(), tgl, ambil, setor, pengeluaran, keterangan };
+        transactions.unshift(newItem);
+        showToast("Catatan berhasil disimpan!");
+      }
+      
+      localStorage.setItem("saldoTransactions", JSON.stringify(transactions));
+      saveToCloud();
+      resetForm();
+      renderApp();
+      switchPage('utamaPage');
+    }
+
+    function editTransaction(id) {
+      const t = transactions.find(item => String(item.id) === String(id));
+      if (!t) return;
+      document.getElementById("editId").value = t.id;
+      document.getElementById("inputTgl").value = t.tgl || '';
+      document.getElementById("inputAmbil").value = t.ambil || '';
+      document.getElementById("inputSetor").value = t.setor || '';
+      document.getElementById("inputPengeluaran").value = t.pengeluaran || '';
+      document.getElementById("inputKeterangan").value = t.keterangan || '';
+      document.getElementById("formTitle").textContent = "Edit Transaksi";
+      document.getElementById("submitBtn").textContent = "Perbarui Transaksi";
+      document.getElementById("cancelEditBtn").classList.remove("hidden");
+      switchPage('kalkulatorPage');
+    }
+
+    function resetForm() {
+      document.getElementById("transactionForm").reset();
+      document.getElementById("editId").value = "";
+      document.getElementById("formTitle").textContent = "Form Input Saldo Baru";
+      document.getElementById("submitBtn").textContent = "Simpan Catatan";
+      document.getElementById("cancelEditBtn").classList.add("hidden");
+      const now = new Date();
+      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+      document.getElementById("inputTgl").value = now.toISOString().slice(0, 16);
+    }
+
+    function resetDateFilter() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      document.getElementById("filterStartDate").value = `${yyyy}-${mm}-01`;
+      document.getElementById("filterEndDate").value = new Date(yyyy, now.getMonth() + 1, 0).toISOString().split('T')[0];
+      
+      localStorage.removeItem("saved_reportStart");
+      localStorage.removeItem("saved_reportEnd");
+      
+      renderApp();
+    }
+
+    function deleteTransaction(id) {
+      if (confirm("Hapus catatan ini?")) {
+        transactions = transactions.filter(t => String(t.id) !== String(id));
+        localStorage.setItem("saldoTransactions", JSON.stringify(transactions));
+        saveToCloud();
+        renderApp();
+        showToast("Catatan dihapus");
+      }
+    }
+
+    function renderApp() {
+      const selectedMonth = document.getElementById("monthFilter").value; 
+      
+      localStorage.setItem("saved_monthFilter", document.getElementById("monthFilter").value);
+      localStorage.setItem("saved_labaStart", document.getElementById("labaStartDate").value);
+      localStorage.setItem("saved_labaEnd", document.getElementById("labaEndDate").value);
+      localStorage.setItem("saved_reportStart", document.getElementById("filterStartDate").value);
+      localStorage.setItem("saved_reportEnd", document.getElementById("filterEndDate").value);
+      
+      const monthlyFiltered = transactions.filter(t => t.tgl && t.tgl.startsWith(selectedMonth));
+      let sumAmbilMonth = 0, sumSetorMonth = 0, sumPengeluaranMonth = 0;
+      monthlyFiltered.forEach(t => {
+        sumAmbilMonth += Number(t.ambil) || 0;
+        sumSetorMonth += Number(t.setor) || 0;
+        sumPengeluaranMonth += Number(t.pengeluaran) || 0;
+      });
+
+      const cumulativeFiltered = transactions.filter(t => t.tgl && t.tgl.slice(0, 7) <= selectedMonth);
+      let cumAmbil = 0, cumSetor = 0;
+      cumulativeFiltered.forEach(t => {
+        cumAmbil += Number(t.ambil) || 0;
+        cumSetor += Number(t.setor) || 0;
+      });
+      let saldoUtama = cumAmbil - cumSetor;
+
+      const labaStart = document.getElementById("labaStartDate").value;
+      const labaEnd = document.getElementById("labaEndDate").value;
+      const labaFiltered = transactions.filter(t => {
+        if (!t.tgl) return false;
+        const tDate = t.tgl.split('T')[0];
+        if (labaStart && tDate < labaStart) return false;
+        if (labaEnd && tDate > labaEnd) return false;
+        return true;
+      });
+      let labaSetor = 0, labaPengeluaran = 0;
+      labaFiltered.forEach(t => {
+        labaSetor += Number(t.setor) || 0;
+        labaPengeluaran += Number(t.pengeluaran) || 0;
+      });
+      let labaCustomDashboard = (labaSetor * 0.15) - labaPengeluaran;
+
+      document.getElementById("summarySaldo").textContent = formatRupiah(saldoUtama);
+      document.getElementById("summaryLaba").textContent = formatRupiah(labaCustomDashboard);
+      document.getElementById("totalAmbil").textContent = formatRupiah(sumAmbilMonth);
+      document.getElementById("totalSetor").textContent = formatRupiah(sumSetorMonth);
+      document.getElementById("totalPengeluaran").textContent = formatRupiah(labaPengeluaran);
+      document.getElementById("totalCatatan").textContent = `${monthlyFiltered.length} Transaksi`;
+      
+      const startDate = document.getElementById("filterStartDate").value;
+      const endDate = document.getElementById("filterEndDate").value;
+      const reportFiltered = transactions.filter(t => {
+        if (!t.tgl) return false;
+        const tDate = t.tgl.split('T')[0];
+        if (startDate && tDate < startDate) return false;
+        if (endDate && tDate > endDate) return false;
+        return true;
+      });
+      let reportSetor = 0, reportPengeluaran = 0;
+      reportFiltered.forEach(t => {
+        reportSetor += Number(t.setor) || 0;
+        reportPengeluaran += Number(t.pengeluaran) || 0;
+      });
+      let reportLabaBersih = (reportSetor * 0.15) - reportPengeluaran;
+      
+      document.getElementById("reportFilteredLaba").textContent = formatRupiah(reportLabaBersih);
+      document.getElementById("reportCount").textContent = `${reportFiltered.length} data`;
+      
+      const fullHtml = reportFiltered.map(renderItemHTML).join("");
+      document.getElementById("fullTransactionList").innerHTML = reportFiltered.length === 0 ? `<div class="p-6 text-center text-slate-400 text-sm">Tidak ada data transaksi pada rentang tanggal tersebut</div>` : fullHtml;
+    }
+
+    function renderItemHTML(t) {
+      return `
+        <div class="p-4 hover:bg-slate-50 transition flex justify-between items-center text-sm">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="text-slate-400 font-bold">${formatDate(t.tgl)}</span>
+              ${t.keterangan ? `<span class="bg-blue-50 text-blue-600 px-2.5 py-0.5 rounded-lg font-bold">${escapeHTML(t.keterangan)}</span>` : ''}
+            </div>
+            <div class="flex gap-3 font-semibold mt-1">
+              ${t.ambil > 0 ? `<span class="text-slate-600">Ambil: <b class="text-blue-600">${formatRupiah(t.ambil)}</b></span>` : ''}
+              ${t.setor > 0 ? `<span class="text-slate-600">Setor: <b class="text-emerald-600">${formatRupiah(t.setor)}</b></span>` : ''}
+              ${t.pengeluaran > 0 ? `<span class="text-slate-600">Keluar: <b class="text-rose-600">${formatRupiah(t.pengeluaran)}</b></span>` : ''}
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="editTransaction('${t.id}')" class="text-slate-400 hover:text-blue-600 p-2.5 text-base transition" title="Edit">✏️</button>
+            <button onclick="deleteTransaction('${t.id}')" class="text-slate-300 hover:text-rose-600 p-2.5 text-base transition" title="Hapus">🗑️</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag));
+    }
+        // --- Logika Modal Detail Transaksi ---
+    function openDetailModal(type) {
+      const modal = document.getElementById('detailModal');
+      const modalContent = document.getElementById('detailModalContent');
+      const title = document.getElementById('modalTitle');
+      const listContainer = document.getElementById('detailList');
+      
+      const selectedMonth = document.getElementById("monthFilter").value;
+      const labaStart = document.getElementById("labaStartDate").value;
+      const labaEnd = document.getElementById("labaEndDate").value;
+      
+      let filteredData = [];
+      let judul = "";
+      
+      // Filter data dan tentukan judul berdasarkan jenis kartu yang diklik
+      if (type === 'ambil') {
+        judul = "Riwayat Pengambilan";
+        filteredData = transactions.filter(t => t.tgl && t.tgl.startsWith(selectedMonth) && (Number(t.ambil) > 0));
+      } else if (type === 'setor') {
+        judul = "Riwayat Penyetoran";
+        filteredData = transactions.filter(t => t.tgl && t.tgl.startsWith(selectedMonth) && (Number(t.setor) > 0));
+      } else if (type === 'pengeluaran') {
+        judul = "Riwayat Pengeluaran";
+        // Pengeluaran difilter menggunakan periode tanggal Laba Bersih
+        filteredData = transactions.filter(t => {
+          if (!t.tgl || Number(t.pengeluaran) <= 0) return false;
+          const tDate = t.tgl.split('T')[0];
+          if (labaStart && tDate < labaStart) return false;
+          if (labaEnd && tDate > labaEnd) return false;
+          return true;
+        });
+      }
+      
+      title.textContent = judul;
+      
+      // Buat HTML untuk daftar transaksi
+      if (filteredData.length === 0) {
+        listContainer.innerHTML = `<div class="text-center p-6 text-slate-400 text-sm font-medium">Tidak ada data transaksi untuk kategori ini.</div>`;
+      } else {
+        listContainer.innerHTML = filteredData.map(t => {
+          let nominal = 0;
+          let warnaNominal = '';
+          if (type === 'ambil') { nominal = t.ambil; warnaNominal = 'text-blue-600'; }
+          else if (type === 'setor') { nominal = t.setor; warnaNominal = 'text-emerald-600'; }
+          else if (type === 'pengeluaran') { nominal = t.pengeluaran; warnaNominal = 'text-rose-600'; }
+          
+          return `
+            <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+              <div class="flex justify-between items-start mb-2">
+                <span class="text-xs font-bold text-slate-400">${formatDate(t.tgl)}</span>
+                <span class="font-black ${warnaNominal} text-sm">${formatRupiah(nominal)}</span>
+              </div>
+              ${t.keterangan ? `<div class="bg-slate-50 p-2.5 rounded-xl text-sm text-slate-700 mt-1.5"><span class="font-semibold">Catatan:</span> ${escapeHTML(t.keterangan)}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+      
+      // Tampilkan Modal dengan animasi
+      modal.classList.remove('hidden');
+      // Beri sedikit jeda untuk memicu transisi transform
+      setTimeout(() => {
+        modalContent.classList.remove('translate-y-full');
+      }, 10);
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detailModal');
+      const modalContent = document.getElementById('detailModalContent');
+      
+      // Animasi sembunyikan
+      modalContent.classList.add('translate-y-full');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+      }, 300); // Sesuaikan dengan durasi transisi Tailwind
+    }
+    
+    // Tambahkan event listener untuk menutup modal jika area luar (backdrop) diklik
+    document.getElementById('detailModal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        closeDetailModal();
+      }
+    });
+    
+  </script>
+</body>
+</html>
